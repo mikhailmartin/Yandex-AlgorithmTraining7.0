@@ -4,8 +4,8 @@ import sys
 class UnionFind:
     def __init__(self, n: int) -> None:
         self.parent = list(range(n))
-        self.rank = [0] * n
-        self.components = n
+        self.height = [0] * n
+        self.n_components = n
 
     def find(self, x: int) -> int:
         while self.parent[x] != x:
@@ -14,15 +14,20 @@ class UnionFind:
         return x
 
     def union(self, x: int, y: int) -> bool:
-        rx, ry = self.find(x), self.find(y)
-        if rx == ry:
+        root_x = self.find(x)
+        root_y = self.find(y)
+        if root_x == root_y:
             return False
-        if self.rank[rx] < self.rank[ry]:
-            rx, ry = ry, rx
-        self.parent[ry] = rx
-        if self.rank[rx] == self.rank[ry]:
-            self.rank[rx] += 1
-        self.components -= 1
+        if self.height[root_x] < self.height[root_y]:
+            short = root_x
+            tall = root_y
+        else:
+            short = root_y
+            tall = root_x
+        self.parent[short] = tall
+        if self.height[short] == self.height[tall]:
+            self.height[tall] += 1
+        self.n_components -= 1
         return True
 
     def connected(self, x: int, y: int) -> bool:
@@ -36,14 +41,14 @@ def main(lines: list[str] | None = None) -> int:
     n = int(lines[0])
     keys = []
     for i in range(n):
-        key = int(lines[i + 1])
+        key = int(lines[i+1])
         keys.append(key)
 
     union_find = UnionFind(n)
     for i, key in enumerate(keys):
         union_find.union(i, key - 1)
 
-    return union_find.components
+    return union_find.n_components
 
 
 if __name__ == "__main__":
